@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Office Time Tracker</title>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-light: #4895ef;
+      --secondary: #3f37c9;
+      --success: #4cc9f0;
+      --danger: #f72585;
+      --warning: #f8961e;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #6c757d;
+      --gray-light: #e9ecef;
+      --border: #dee2e6;
+      --card-bg: #ffffff;
+      --body-bg: #f5f7fb;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --radius: 8px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--body-bg);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+
+    .btn-light {
+      background: var(--gray-light);
+      color: var(--dark);
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-working {
+      background: rgba(76, 201, 240, 0.2);
+      color: var(--success);
+    }
+
+    .status-break {
+      background: rgba(248, 150, 30, 0.2);
+      color: var(--warning);
+    }
+
+    .status-offline {
+      background: rgba(108, 117, 125, 0.2);
+      color: var(--gray);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .timeline {
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .event {
+      padding: 12px;
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      background: var(--gray-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .event-time {
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-card {
+      background: var(--light);
+      padding: 16px;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    .live-timer {
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin: 16px 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--light);
+      font-weight: 600;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="login-page" class="page active">
+    <div class="container" style="max-width: 400px; margin-top: 100px;">
+      <div class="card">
+        <div class="logo" style="justify-content: center; margin-bottom: 24px;">
+          <div class="logo-icon">OT</div>
+          <h2>Office Time Tracker</h2>
+        </div>
+        
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required>
+          </div>
+          
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+          </div>
+          
+          <div id="login-error" style="color: var(--danger); text-align: center; margin-top: 12px; display: none;">
+            Invalid username or password
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee Dashboard -->
+  <div id="employee-dashboard" class="page">
+    <div class="container">
+      <div class="header">
+        <div class="logo">
+          <div class="logo-icon">OT</div>
+          <h1>Office Time Tracker</h1>
+        </div>
+        
+        <div class="user-info">
+          <div>
+            <div style="font-weight: 600;" id="employee-name">Employee Name</div>
+            <div style="font-size: 14px; color: var(--gray);" id="employee-date">Today's Date</div>
+          </div>
+          <div class="status-pill" id="employee-status">Status</div>
+          <button id="logout-btn" class="btn btn-light">Logout</button>
+        </div>
+      </div>
+      
+      <div class="grid">
+        <div class="card">
+          <h2 style="margin-bottom: 16px;">Time Tracking</h2>
+          
+          <div class="live-timer" id="live-timer">00:00:00</div>
+          
+          <div class="controls">
+            <button id="btn-start" class="btn btn-primary">Start Workday</button>
+            <button id="btn-break" class="btn btn-warning">Start Break</button>
+            <button id="btn-resume" class="btn btn-success">Resume Work</button>
+            <button id="btn-end" class="btn btn-danger">End Workday</button>
+          </div>
+          
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Worked Today</div>
+              <div class="stat-value" id="worked-today">00:00:00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Break Time</div>
+              <div class="stat-value" id="break-time">00:00:00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Arrival Time</div>
+              <div class="stat-value" id="arrival-time">--:--</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h2 style="margin-bottom: 16px;">Today's Timeline</h2>
+          
+          <div class="timeline" id="timeline">
+            <div style="text-align: center; padding: 20px; color: var(--gray);">
+              No events recorded today
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <button id="btn-export" class="btn btn-secondary">Export CSV</button>
+            <button id="btn-clear" class="btn btn-light">Clear Today</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="admin-panel" class="page">
+    <div class="container">
+      <div class="header">
+        <div class="logo">
+          <div class="logo-icon">OT</div>
+          <h1>Admin Panel</h1>
+        </div>
+        
+        <div class="user-info">
+          <div>
+            <div style="font-weight: 600;">Administrator</div>
+            <div style="font-size: 14px; color: var(--gray);" id="admin-date">Today's Date</div>
+          </div>
+          <button id="admin-logout" class="btn btn-light">Logout</button>
+        </div>
+      </div>
+      
+      <div class="grid">
+        <div class="card">
+          <h2 style="margin-bottom: 16px;">Employee Management</h2>
+          
+          <form id="add-employee-form">
+            <div class="form-group">
+              <label for="employee-username">Username</label>
+              <input type="text" id="employee-username" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="employee-fullname">Full Name</label>
+              <input type="text" id="employee-fullname" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="employee-password">Password</label>
+              <input type="password" id="employee-password" required>
+            </div>
+            
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary">Add Employee</button>
+            </div>
+          </form>
+          
+          <div style="margin-top: 24px;">
+            <h3>Employee List</h3>
+            <table id="employees-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employees-list">
+                <!-- Employee list will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h2 style="margin-bottom: 16px;">Today's Activity</h2>
+          
+          <div class="form-group">
+            <label for="view-employee">Select Employee</label>
+            <select id="view-employee">
+              <option value="">All Employees</option>
+            </select>
+          </div>
+          
+          <div style="max-height: 500px; overflow-y: auto;">
+            <table id="activity-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Event</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="activity-list">
+                <!-- Activity list will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Utility functions
+    const formatTime = (date) => {
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    };
+
+    const formatDate = (date) => {
+      return date.toLocaleDateString();
+    };
+
+    const pad = (num) => {
+      return num.toString().padStart(2, '0');
+    };
+
+    const durationToString = (ms) => {
+      if (!ms || ms <= 0) return '00:00:00';
+      const seconds = Math.floor(ms / 1000);
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const secs = seconds % 60;
+      return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
+    };
+
+    // Date string in YYYY-MM-DD format
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    };
+
+    // Storage management
+    const storageKey = (username, dateStr) => {
+      return `ot_tracker::${username}::${dateStr}`;
+    };
+
+    const loadEvents = (username) => {
+      if (!username) return [];
+      const key = storageKey(username, todayStr());
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : [];
+    };
+
+    const saveEvents = (username, events) => {
+      if (!username) return;
+      const key = storageKey(username, todayStr());
+      localStorage.setItem(key, JSON.stringify(events));
+    };
+
+    // User management
+    const loadUsers = () => {
+      const raw = localStorage.getItem('ot_users');
+      return raw ? JSON.parse(raw) : [];
+    };
+
+    const saveUsers = (users) => {
+      localStorage.setItem('ot_users', JSON.stringify(users));
+    };
+
+    const addUser = (username, fullName, password, isAdmin = false) => {
+      const users = loadUsers();
+      if (users.find(u => u.username === username)) {
+        return false; // User already exists
+      }
+      users.push({ username, fullName, password, isAdmin });
+      saveUsers(users);
+      return true;
+    };
+
+    const deleteUser = (username) => {
+      const users = loadUsers();
+      const filtered = users.filter(u => u.username !== username);
+      saveUsers(filtered);
+      return filtered.length !== users.length;
+    };
+
+    const authenticateUser = (username, password) => {
+      const users = loadUsers();
+      return users.find(u => u.username === username && u.password === password);
+    };
+
+    // Time calculation
+    const computeTotals = (events) => {
+      let totalWorked = 0; // ms
+      let totalBreak = 0; // ms
+      let arrival = null;
+      let lastWorkStart = null;
+      let lastBreakStart = null;
+
+      for (const ev of events) {
+        const t = new Date(ev.timestamp).getTime();
+        
+        if (ev.type === 'start') {
+          arrival = t;
+          lastWorkStart = t;
+        } else if (ev.type === 'break_start') {
+          if (lastWorkStart !== null) {
+            totalWorked += (t - lastWorkStart);
+            lastWorkStart = null;
+          }
+          lastBreakStart = t;
+        } else if (ev.type === 'break_end') {
+          if (lastBreakStart !== null) {
+            totalBreak += (t - lastBreakStart);
+            lastBreakStart = null;
+          }
+          lastWorkStart = t;
+        } else if (ev.type === 'end') {
+          if (lastWorkStart !== null) {
+            totalWorked += (t - lastWorkStart);
+            lastWorkStart = null;
+          }
+          if (lastBreakStart !== null) {
+            totalBreak += (t - lastBreakStart);
+            lastBreakStart = null;
+          }
+        }
+      }
+
+      // If still working, account for current time
+      const now = Date.now();
+      if (lastWorkStart !== null) {
+        totalWorked += (now - lastWorkStart);
+      }
+      if (lastBreakStart !== null) {
+        totalBreak += (now - lastBreakStart);
+      }
+
+      return { totalWorked, totalBreak, arrival };
+    };
+
+    // Initialize default admin if not exists
+    const initializeDefaultAdmin = () => {
+      const users = loadUsers();
+      if (users.length === 0) {
+        addUser('admin', 'Administrator', 'admin123', true);
+      }
+    };
+
+    // Page navigation
+    const showPage = (pageId) => {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+    };
+
+    // Employee Dashboard Functions
+    const updateEmployeeDashboard = () => {
+      const username = localStorage.getItem('currentUser');
+      if (!username) return;
+      
+      const users = loadUsers();
+      const user = users.find(u => u.username === username);
+      if (!user) return;
+      
+      document.getElementById('employee-name').textContent = user.fullName;
+      document.getElementById('employee-date').textContent = formatDate(new Date());
+      
+      const events = loadEvents(username);
+      const totals = computeTotals(events);
+      
+      document.getElementById('worked-today').textContent = durationToString(totals.totalWorked);
+      document.getElementById('break-time').textContent = durationToString(totals.totalBreak);
+      document.getElementById('arrival-time').textContent = totals.arrival ? 
+        formatTime(new Date(totals.arrival)) : '--:--';
+      
+      // Update status
+      let status = 'Offline';
+      let statusClass = 'status-offline';
+      
+      if (events.length > 0) {
+        const lastEvent = events[events.length - 1];
+        if (lastEvent.type === 'start' || lastEvent.type === 'break_end') {
+          status = 'Working';
+          statusClass = 'status-working';
+        } else if (lastEvent.type === 'break_start') {
+          status = 'On Break';
+          statusClass = 'status-break';
+        } else if (lastEvent.type === 'end') {
+          status = 'Offline';
+          statusClass = 'status-offline';
+        }
+      }
+      
+      const statusElement = document.getElementById('employee-status');
+      statusElement.textContent = status;
+      statusElement.className = `status-pill ${statusClass}`;
+      
+      // Update timeline
+      const timelineElement = document.getElementById('timeline');
+      timelineElement.innerHTML = '';
+      
+      if (events.length === 0) {
+        timelineElement.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--gray);">No events recorded today</div>';
+      } else {
+        events.forEach(event => {
+          const eventDiv = document.createElement('div');
+          eventDiv.className = 'event';
+          
+          const eventText = document.createElement('div');
+          eventText.textContent = getEventLabel(event.type);
+          
+          const eventTime = document.createElement('div');
+          eventTime.className = 'event-time';
+          eventTime.textContent = formatTime(new Date(event.timestamp));
+          
+          eventDiv.appendChild(eventText);
+          eventDiv.appendChild(eventTime);
+          timelineElement.appendChild(eventDiv);
+        });
+      }
+    };
+
+    const getEventLabel = (type) => {
+      switch (type) {
+        case 'start': return 'Workday Started';
+        case 'break_start': return 'Break Started';
+        case 'break_end': return 'Break Ended';
+        case 'end': return 'Workday Ended';
+        default: return type;
+      }
+    };
+
+    const updateLiveTimer = () => {
+      const username = localStorage.getItem('currentUser');
+      if (!username) return;
+      
+      const events = loadEvents(username);
+      const totals = computeTotals(events);
+      
+      document.getElementById('live-timer').textContent = durationToString(totals.totalWorked);
+    };
+
+    // Admin Panel Functions
+    const updateAdminPanel = () => {
+      document.getElementById('admin-date').textContent = formatDate(new Date());
+      updateEmployeeList();
+      updateActivityList();
+    };
+
+    const updateEmployeeList = () => {
+      const employeesList = document.getElementById('employees-list');
+      employeesList.innerHTML = '';
+      
+      const users = loadUsers();
+      const employeeSelect = document.getElementById('view-employee');
+      employeeSelect.innerHTML = '<option value="">All Employees</option>';
+      
+      users.forEach(user => {
+        if (!user.isAdmin) {
+          // Add to employee list table
+          const row = document.createElement('tr');
+          
+          const usernameCell = document.createElement('td');
+          usernameCell.textContent = user.username;
+          
+          const nameCell = document.createElement('td');
+          nameCell.textContent = user.fullName;
+          
+          const statusCell = document.createElement('td');
+          const events = loadEvents(user.username);
+          let status = 'Offline';
+          if (events.length > 0) {
+            const lastEvent = events[events.length - 1];
+            if (lastEvent.type === 'start' || lastEvent.type === 'break_end') {
+              status = 'Working';
+            } else if (lastEvent.type === 'break_start') {
+              status = 'On Break';
+            }
+          }
+          statusCell.textContent = status;
+          
+          const actionsCell = document.createElement('td');
+          actionsCell.className = 'admin-actions';
+          
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'btn btn-danger';
+          deleteBtn.textContent = 'Delete';
+          deleteBtn.onclick = () => {
+            if (confirm(`Are you sure you want to delete employee ${user.username}?`)) {
+              deleteUser(user.username);
+              updateEmployeeList();
+              updateActivityList();
+            }
+          };
+          
+          actionsCell.appendChild(deleteBtn);
+          
+          row.appendChild(usernameCell);
+          row.appendChild(nameCell);
+          row.appendChild(statusCell);
+          row.appendChild(actionsCell);
+          
+          employeesList.appendChild(row);
+          
+          // Add to employee select dropdown
+          const option = document.createElement('option');
+          option.value = user.username;
+          option.textContent = user.fullName;
+          employeeSelect.appendChild(option);
+        }
+      });
+    };
+
+    const updateActivityList = () => {
+      const activityList = document.getElementById('activity-list');
+      activityList.innerHTML = '';
+      
+      const selectedEmployee = document.getElementById('view-employee').value;
+      const users = loadUsers();
+      
+      let allEvents = [];
+      
+      users.forEach(user => {
+        if (!user.isAdmin && (!selectedEmployee || user.username === selectedEmployee)) {
+          const events = loadEvents(user.username);
+          events.forEach(event => {
+            allEvents.push({
+              employee: user.fullName,
+              type: event.type,
+              timestamp: event.timestamp
+            });
+          });
+        }
+      });
+      
+      // Sort events by timestamp (newest first)
+      allEvents.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      
+      if (allEvents.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 3;
+        cell.textContent = 'No activity recorded today';
+        cell.style.textAlign = 'center';
+        cell.style.padding = '20px';
+        cell.style.color = 'var(--gray)';
+        row.appendChild(cell);
+        activityList.appendChild(row);
+      } else {
+        allEvents.forEach(event => {
+          const row = document.createElement('tr');
+          
+          const employeeCell = document.createElement('td');
+          employeeCell.textContent = event.employee;
+          
+          const eventCell = document.createElement('td');
+          eventCell.textContent = getEventLabel(event.type);
+          
+          const timeCell = document.createElement('td');
+          timeCell.textContent = formatTime(new Date(event.timestamp));
+          
+          row.appendChild(employeeCell);
+          row.appendChild(eventCell);
+          row.appendChild(timeCell);
+          activityList.appendChild(row);
+        });
+      }
+    };
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeDefaultAdmin();
+      
+      // Login form
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const username = document.getElementById('login-username').value;
+        const password = document.getElementById('login-password').value;
+        
+        const user = authenticateUser(username, password);
+        
+        if (user) {
+          localStorage.setItem('currentUser', user.username);
+          document.getElementById('login-error').style.display = 'none';
+          
+          if (user.isAdmin) {
+            showPage('admin-panel');
+            updateAdminPanel();
+          } else {
+            showPage('employee-dashboard');
+            updateEmployeeDashboard();
+          }
+        } else {
+          document.getElementById('login-error').style.display = 'block';
+        }
+      });
+      
+      // Logout buttons
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        localStorage.removeItem('currentUser');
+        showPage('login-page');
+        document.getElementById('login-form').reset();
+      });
+      
+      document.getElementById('admin-logout').addEventListener('click', () => {
+        localStorage.removeItem('currentUser');
+        showPage('login-page');
+        document.getElementById('login-form').reset();
+      });
+      
+      // Employee dashboard buttons
+      document.getElementById('btn-start').addEventListener('click', () => {
+        const username = localStorage.getItem('currentUser');
+        if (!username) return;
+        
+        const events = loadEvents(username);
+        events.push({
+          type: 'start',
+          timestamp: new Date().toISOString()
+        });
+        
+        saveEvents(username, events);
+        updateEmployeeDashboard();
+      });
+      
+      document.getElementById('btn-break').addEventListener('click', () => {
+        const username = localStorage.getItem('currentUser');
+        if (!username) return;
+        
+        const events = loadEvents(username);
+        events.push({
+          type: 'break_start',
+          timestamp: new Date().toISOString()
+        });
+        
+        saveEvents(username, events);
+        updateEmployeeDashboard();
+      });
+      
+      document.getElementById('btn-resume').addEventListener('click', () => {
+        const username = localStorage.getItem('currentUser');
+        if (!username) return;
+        
+        const events = loadEvents(username);
+        events.push({
+          type: 'break_end',
+          timestamp: new Date().toISOString()
+        });
+        
+        saveEvents(username, events);
+        updateEmployeeDashboard();
+      });
+      
+      document.getElementById('btn-end').addEventListener('click', () => {
+        const username = localStorage.getItem('currentUser');
+        if (!username) return;
+        
+        const events = loadEvents(username);
+        events.push({
+          type: 'end',
+          timestamp: new Date().toISOString()
+        });
+        
+        saveEvents(username, events);
+        updateEmployeeDashboard();
+      });
+      
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const username = localStorage.getItem('currentUser');
+        if (!username) return;
+        
+        const events = loadEvents(username);
+        if (events.length === 0) {
+          alert('No events to export');
+          return;
+        }
+        
+        let csv = 'Employee,Date,Event,Time\n';
+        events.forEach(event => {
+          const date = new Date(event.timestamp);
+          const dateStr = formatDate(date);
+          const timeStr = formatTime(date);
+          csv += `${username},${dateStr},${getEventLabel(event.type)},${timeStr}\n`;
+        });
+        
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${username}_${todayStr()}_timesheet.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        const username = localStorage.getItem('currentUser');
+        if (!username) return;
+        
+        if (confirm('Are you sure you want to clear today\'s data?')) {
+          const key = storageKey(username, todayStr());
+          localStorage.removeItem(key);
+          updateEmployeeDashboard();
+        }
+      });
+      
+      // Admin panel form
+      document.getElementById('add-employee-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const username = document.getElementById('employee-username').value;
+        const fullName = document.getElementById('employee-fullname').value;
+        const password = document.getElementById('employee-password').value;
+        
+        if (addUser(username, fullName, password)) {
+          alert('Employee added successfully');
+          document.getElementById('add-employee-form').reset();
+          updateEmployeeList();
+          updateActivityList();
+        } else {
+          alert('Username already exists');
+        }
+      });
+      
+      // Admin panel employee filter
+      document.getElementById('view-employee').addEventListener('change', updateActivityList);
+      
+      // Update live timer every second
+      setInterval(updateLiveTimer, 1000);
+      
+      // Check if user is already logged in
+      const currentUser = localStorage.getItem('currentUser');
+      if (currentUser) {
+        const users = loadUsers();
+        const user = users.find(u => u.username === currentUser);
+        
+        if (user) {
+          if (user.isAdmin) {
+            showPage('admin-panel');
+            updateAdminPanel();
+          } else {
+            showPage('employee-dashboard');
+            updateEmployeeDashboard();
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
